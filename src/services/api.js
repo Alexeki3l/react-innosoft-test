@@ -1,21 +1,25 @@
-import axios from "axios";
+import axios from 'axios';
 
-export const BASE_URL = process.env.BACKEND_URL;
+export const BASE_URL = 'https://pruebareactjs.test-class.com/Api/';
 
 const api = axios.create({
   baseURL: BASE_URL,
-  headers: { "Content-Type": "application/json" },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// Estado del módulo (actualizado desde AppContext via updateApiState)
 const _state = {
   token: null,
-  credentials: null, // { username, password } — en memoria para refresh silencioso
-  onRefresh: null, // callback para actualizar el token en el contexto
+  credentials: null,
+  onRefresh: null,
 };
 
 export const updateApiState = (updates) => {
   Object.assign(_state, updates);
+  if (_state.token) {
+    api.defaults.headers.common['Authorization'] = `Bearer ${_state.token}`;
+  } else {
+    delete api.defaults.headers.common['Authorization'];
+  }
 };
 
 let isRefreshing = false;
@@ -26,31 +30,30 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
-// ── Interceptor de petición: adjunta Bearer token ──────────────────────────
+// Interceptor request: adjunta Bearer token en cada petición
 api.interceptors.request.use(
   (config) => {
     if (_state.token) {
-      config.headers.Authorization = `Bearer ${_state.token}`;
+      config.headers['Authorization'] = `Bearer ${_state.token}`;
     }
     return config;
   },
-  (error) => Promise.reject(error),
+  (error) => Promise.reject(error)
 );
 
-// ── Interceptor de respuesta: refresco silencioso del token en 401 ─────────
+// Interceptor response: refresco silencioso del token si expira (401)
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
 
     if (error.response?.status === 401 && !original._retry) {
-      // Si ya está refrescando, encolar la petición
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
           .then((token) => {
-            original.headers.Authorization = `Bearer ${token}`;
+            original.headers['Authorization'] = `Bearer ${token}`;
             return api(original);
           })
           .catch((err) => Promise.reject(err));
@@ -60,19 +63,21 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        if (!_state.credentials) throw new Error("no-credentials");
+        if (!_state.credentials) throw new Error('no-credentials');
 
-        // Re-login sin sacar al usuario de la aplicación
+        // Re-login silencioso sin sacar al usuario
         const { data } = await axios.post(
-          `${BASE_URL}/api/Authenticate/login`,
+          `${BASE_URL}api/Authenticate/login`,
           _state.credentials,
+          { headers: { 'Content-Type': 'application/json' } }
         );
 
         _state.token = data.token;
+        api.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
         if (_state.onRefresh) _state.onRefresh(data);
 
         processQueue(null, data.token);
-        original.headers.Authorization = `Bearer ${data.token}`;
+        original.headers['Authorization'] = `Bearer ${data.token}`;
         return api(original);
       } catch (refreshErr) {
         processQueue(refreshErr, null);
@@ -83,7 +88,7 @@ api.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  },
+  }
 );
 
 export default api;

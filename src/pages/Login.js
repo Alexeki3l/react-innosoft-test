@@ -16,6 +16,7 @@ import { AppContext } from "../context/AppContext";
 import api, { BASE_URL } from "../services/api";
 
 const REMEMBER_KEY = "executive_remember_user";
+const AUTH_KEY = "executive_auth";
 
 export function Login() {
   const { setUser, setCredentials, showSnack } = useContext(AppContext);
@@ -48,8 +49,6 @@ export function Login() {
         },
       );
 
-      console.log("Login exitoso:", data); // Debug: Ver respuesta del backend
-
       // Recuérdame — guarda el username en localStorage
       if (remember) {
         localStorage.setItem(REMEMBER_KEY, form.username);
@@ -57,16 +56,28 @@ export function Login() {
         localStorage.removeItem(REMEMBER_KEY);
       }
 
-      // Guardar credenciales en memoria para refresh silencioso del token
       setCredentials({ username: form.username, password: form.password });
 
-      // Guardar auth en contexto
       setUser({
         username: data.username,
         userid: data.userid,
         token: data.token,
         expiration: data.expiration,
       });
+
+      try {
+        localStorage.setItem(
+          AUTH_KEY,
+          JSON.stringify({
+            username: data.username,
+            userid: data.userid,
+            token: data.token,
+            expiration: data.expiration,
+          }),
+        );
+      } catch (error) {
+        console.warn("No se pudo guardar auth", error);
+      }
 
       showSnack("¡Bienvenido! Sesión iniciada correctamente.");
       history.push("/app/inicio");
@@ -123,7 +134,7 @@ export function Login() {
             Iniciar Sesión
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Gestión empresarial profesional
+            Gestión empresarial
           </Typography>
         </Box>
 

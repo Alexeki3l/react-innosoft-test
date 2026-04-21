@@ -42,7 +42,7 @@ export function ConsultaClientes() {
     setLoading(true);
     try {
       const { data } = await api.post(
-        `${process.env.BACKEND_URL}/api/Cliente/Listado`,
+        `api/Cliente/Listado`,
         {
           identificacion: filters.identificacion || undefined,
           nombre: filters.nombre || undefined,
@@ -117,7 +117,7 @@ export function ConsultaClientes() {
             onClick={() => history.push("/app/clientes/nuevo")}
             style={{ borderRadius: 25, fontWeight: 700, whiteSpace: "nowrap" }}
           >
-            + Agregar
+            Agregar
           </Button>
           <Button
             variant="outlined"

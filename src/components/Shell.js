@@ -102,7 +102,7 @@ export function Shell({ children }) {
                 lineHeight: 1.2,
               }}
             >
-              Executive
+              InnovaSoft S.A.
             </Typography>
             <Typography
               sx={{
@@ -112,7 +112,7 @@ export function Shell({ children }) {
                 letterSpacing: 0.5,
               }}
             >
-              SUITE PRO
+              Management Suite
             </Typography>
           </Box>
         </Box>
@@ -143,7 +143,7 @@ export function Shell({ children }) {
             boxShadow: "0 0 0 4px rgba(201,168,76,0.1)",
           }}
         >
-          {user?.username?.charAt(0) || "U"}
+          {user?.username?.charAt(0)?.toUpperCase() || "U"}
         </Box>
         <Typography sx={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>
           {user?.username}
@@ -333,7 +333,7 @@ export function Shell({ children }) {
                     fontWeight: 700,
                   }}
                 >
-                  {user?.username?.charAt(0) || "U"}
+                  {user?.username?.charAt(0)?.toUpperCase() || "U"}
                 </Avatar>
               </IconButton>
             </Tooltip>
