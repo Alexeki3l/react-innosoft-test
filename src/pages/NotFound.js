@@ -1,6 +1,6 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import { useHistory } from 'react-router-dom';
-import { Box, Typography, Button } from '@mui/material';
+import { useContext } from 'react';
 import { AppContext } from '../context/AppContext';
 
 export function NotFound() {
@@ -9,7 +9,7 @@ export function NotFound() {
   const goHome = () => history.push(user ? '/app/inicio' : '/login');
 
   return (
-    <Box
+    <div
       style={{
         minHeight: '100vh',
         background: 'linear-gradient(145deg,#0e1f33,#1C3557)',
@@ -19,8 +19,8 @@ export function NotFound() {
         padding: 24,
       }}
     >
-      <Box textAlign="center" color="white">
-        <Typography
+      <div className="text-center text-white">
+        <div
           style={{
             fontSize: 140,
             fontWeight: 900,
@@ -30,15 +30,9 @@ export function NotFound() {
           }}
         >
           404
-        </Typography>
-        <Typography
-          variant="h4"
-          style={{ fontWeight: 700, marginBottom: 12 }}
-        >
-          Página no encontrada
-        </Typography>
-        <Typography
-          variant="body1"
+        </div>
+        <h4 style={{ fontWeight: 700, marginBottom: 12 }}>Página no encontrada</h4>
+        <p
           style={{
             opacity: 0.65,
             marginBottom: 36,
@@ -47,29 +41,24 @@ export function NotFound() {
           }}
         >
           La dirección que ingresaste no existe o fue removida del sistema.
-        </Typography>
-        <Button
-          variant="contained"
-          size="large"
-          onClick={goHome}
+        </p>
+        <button
+          className="btn fw-bold"
           style={{
             background: '#C9A84C',
             color: '#fff',
             borderRadius: 26,
             padding: '12px 40px',
-            fontWeight: 700,
             fontSize: 16,
           }}
+          onClick={goHome}
         >
-          <span
-            className="material-icons"
-            style={{ marginRight: 8, fontSize: 20 }}
-          >
+          <span className="material-icons" style={{ marginRight: 8, fontSize: 20, verticalAlign: 'middle' }}>
             home
           </span>
           Ir al Inicio
-        </Button>
-      </Box>
-    </Box>
+        </button>
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import { useHistory } from 'react-router-dom';
-import { Box, Typography, Grid, Paper, Button } from '@mui/material';
 import { AppContext } from '../context/AppContext';
 
 export function Home() {
@@ -15,40 +14,34 @@ export function Home() {
   });
 
   return (
-    <Box>
-      <Box mb={4}>
-        <Typography variant="h4" style={{ fontWeight: 700, color: '#1C3557' }}>
+    <div>
+      {/* Header */}
+      <div className="mb-4">
+        <h4 style={{ fontWeight: 700, color: '#1C3557' }}>
           Bienvenido, {user?.username || 'Usuario'} 👋
-        </Typography>
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          style={{ marginTop: 4, textTransform: 'capitalize' }}
-        >
+        </h4>
+        <p className="text-muted mb-0" style={{ fontSize: 14, textTransform: 'capitalize' }}>
           {now}
-        </Typography>
-      </Box>
+        </p>
+      </div>
 
       {/* Tarjeta principal */}
-      <Grid container spacing={3} justifyContent="center">
-        <Grid item xs={12} md={6}>
-          <Paper
-            elevation={3}
-            style={{
-              borderRadius: 20,
-              overflow: 'hidden',
-              textAlign: 'center',
-              cursor: 'pointer',
-            }}
+      <div className="row justify-content-center g-3">
+        <div className="col-12 col-md-6">
+          <div
+            className="card border-0"
+            style={{ borderRadius: 20, overflow: 'hidden', cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,0.12)' }}
             onClick={() => history.push('/app/clientes')}
           >
-            <Box
+            {/* Card header con gradiente */}
+            <div
               style={{
                 background: 'linear-gradient(135deg,#1C3557,#2d5080)',
                 padding: '32px 24px',
+                textAlign: 'center',
               }}
             >
-              <Box
+              <div
                 style={{
                   width: 80,
                   height: 80,
@@ -64,33 +57,29 @@ export function Home() {
                 <span className="material-icons" style={{ color: '#C9A84C', fontSize: 40 }}>
                   people
                 </span>
-              </Box>
-              <Typography variant="h5" style={{ color: '#fff', fontWeight: 700 }}>
-                Cuentas Clientes
-              </Typography>
-              <Typography
-                variant="body2"
-                style={{ color: 'rgba(255,255,255,0.6)', marginTop: 8 }}
-              >
+              </div>
+              <h5 style={{ color: '#fff', fontWeight: 700 }}>Cuentas Clientes</h5>
+              <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, marginBottom: 0 }}>
                 Consulta, registra y administra los clientes de la empresa
-              </Typography>
-            </Box>
-            <Box style={{ padding: '16px 24px' }}>
-              <Button
-                variant="contained"
-                color="secondary"
-                style={{ borderRadius: 24, fontWeight: 700, minWidth: 180 }}
+              </p>
+            </div>
+
+            {/* Card footer */}
+            <div className="card-body text-center py-3">
+              <button
+                className="btn btn-secondary fw-bold"
+                style={{ borderRadius: 24, minWidth: 180 }}
                 onClick={(e) => {
                   e.stopPropagation();
                   history.push('/app/clientes');
                 }}
               >
                 Ir a Consulta Clientes
-              </Button>
-            </Box>
-          </Paper>
-        </Grid>
-      </Grid>
-    </Box>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

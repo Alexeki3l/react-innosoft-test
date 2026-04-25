@@ -1,5 +1,4 @@
-import React, { useContext } from 'react';
-import { Snackbar, Box, Typography } from '@mui/material';
+import React, { useContext, useEffect } from 'react';
 import { AppContext } from '../context/AppContext';
 
 const ALERT_CFG = {
@@ -23,45 +22,63 @@ const ALERT_CFG = {
   },
 };
 
-function SnackAlert({ severity = 'success', message }) {
-  const s = ALERT_CFG[severity] || ALERT_CFG.info;
-  return (
-    <Box
-      display="flex"
-      alignItems="center"
-      style={{
-        background: s.bg,
-        borderLeft: `4px solid ${s.border}`,
-        color: s.color,
-        padding: '12px 20px',
-        borderRadius: 6,
-        minWidth: 320,
-        gap: 10,
-        boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
-      }}
-    >
-      <span className="material-icons" style={{ fontSize: 20 }}>
-        {s.icon}
-      </span>
-      <Typography variant="body2" style={{ fontWeight: 600 }}>
-        {message}
-      </Typography>
-    </Box>
-  );
-}
-
 export function GlobalSnackbar() {
   const { snack, hideSnack } = useContext(AppContext);
+
+  useEffect(() => {
+    if (snack.open) {
+      const t = setTimeout(hideSnack, 4000);
+      return () => clearTimeout(t);
+    }
+  }, [snack.open, hideSnack]);
+
+  if (!snack.open) return null;
+
+  const s = ALERT_CFG[snack.sev] || ALERT_CFG.info;
+
   return (
-    <Snackbar
-      open={snack.open}
-      autoHideDuration={4000}
-      onClose={hideSnack}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+    <div
+      style={{
+        position: 'fixed',
+        bottom: 24,
+        right: 24,
+        zIndex: 9999,
+        minWidth: 320,
+        maxWidth: 480,
+      }}
     >
-      <div>
-        <SnackAlert severity={snack.sev} message={snack.msg} />
+      <div
+        style={{
+          background: s.bg,
+          borderLeft: `4px solid ${s.border}`,
+          color: s.color,
+          padding: '12px 20px',
+          borderRadius: 6,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+        }}
+      >
+        <span className="material-icons" style={{ fontSize: 20 }}>
+          {s.icon}
+        </span>
+        <span style={{ fontWeight: 600, fontSize: 14 }}>{snack.msg}</span>
+        <button
+          onClick={hideSnack}
+          style={{
+            marginLeft: 'auto',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: s.color,
+            padding: 0,
+            lineHeight: 1,
+          }}
+        >
+          <span className="material-icons" style={{ fontSize: 18 }}>close</span>
+        </button>
       </div>
-    </Snackbar>
+    </div>
   );
 }

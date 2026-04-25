@@ -22,6 +22,57 @@ body {
   background: #f0f2f5;
 }
 
+/* Bootstrap color overrides */
+:root {
+  --bs-primary: #1C3557;
+  --bs-primary-rgb: 28, 53, 87;
+  --bs-secondary: #C9A84C;
+  --bs-secondary-rgb: 201, 168, 76;
+  --bs-body-bg: #f0f2f5;
+}
+
+.btn-primary {
+  background-color: #1C3557;
+  border-color: #1C3557;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #2d5080;
+  border-color: #2d5080;
+}
+.btn-primary:disabled {
+  background-color: #1C3557;
+  border-color: #1C3557;
+  opacity: 0.65;
+}
+
+.btn-secondary {
+  background-color: #C9A84C;
+  border-color: #C9A84C;
+  color: #fff;
+}
+.btn-secondary:hover,
+.btn-secondary:focus {
+  background-color: #d9bd72;
+  border-color: #d9bd72;
+  color: #fff;
+}
+
+.btn-outline-primary {
+  color: #1C3557;
+  border-color: #1C3557;
+}
+.btn-outline-primary:hover {
+  background-color: #1C3557;
+  border-color: #1C3557;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #1C3557;
+  box-shadow: 0 0 0 0.25rem rgba(28, 53, 87, 0.25);
+}
+
 /* Scrollbar sidebar */
 .sb-scroll::-webkit-scrollbar {
   width: 4px;

@@ -1,19 +1,8 @@
 import React, { useState, useContext } from "react";
 import { useHistory, Link } from "react-router-dom";
-import {
-  Box,
-  Paper,
-  TextField,
-  Button,
-  Typography,
-  InputAdornment,
-  IconButton,
-  CircularProgress,
-  FormControlLabel,
-  Checkbox,
-} from "@mui/material";
+import { Spinner } from "react-bootstrap";
 import { AppContext } from "../context/AppContext";
-import api, { BASE_URL } from "../services/api";
+import api from "../services/api";
 
 const REMEMBER_KEY = "executive_remember_user";
 const AUTH_KEY = "executive_auth";
@@ -42,14 +31,10 @@ export function Login() {
     setLoading(true);
     try {
       const { data } = await api.post(
-        `https://pruebareactjs.test-class.com/Api/api/Authenticate/login`,
-        {
-          username: form.username,
-          password: form.password,
-        },
+        `https://innovasoft-backend-1.onrender.com/api/auth/login`,
+        { username: form.username, password: form.password },
       );
 
-      // Recuérdame — guarda el username en localStorage
       if (remember) {
         localStorage.setItem(REMEMBER_KEY, form.username);
       } else {
@@ -57,7 +42,6 @@ export function Login() {
       }
 
       setCredentials({ username: form.username, password: form.password });
-
       setUser({
         username: data.username,
         userid: data.userid,
@@ -82,6 +66,7 @@ export function Login() {
       showSnack("¡Bienvenido! Sesión iniciada correctamente.");
       history.push("/app/inicio");
     } catch (err) {
+      console.log(err);
       const msg =
         err.response?.data?.message ||
         "Credenciales incorrectas. Verifica tus datos.";
@@ -92,7 +77,7 @@ export function Login() {
   };
 
   return (
-    <Box
+    <div
       style={{
         minHeight: "100vh",
         background:
@@ -103,12 +88,19 @@ export function Login() {
         padding: 16,
       }}
     >
-      <Paper
-        elevation={12}
-        style={{ width: 420, padding: 40, borderRadius: 20 }}
+      <div
+        className="bg-white"
+        style={{
+          width: "100%",
+          maxWidth: 420,
+          padding: 40,
+          borderRadius: 20,
+          boxShadow: "0 8px 40px rgba(0,0,0,0.3)",
+        }}
       >
-        <Box textAlign="center" mb={4}>
-          <Box
+        {/* Logo */}
+        <div className="text-center mb-4">
+          <div
             style={{
               width: 72,
               height: 72,
@@ -126,120 +118,109 @@ export function Login() {
             >
               business_center
             </span>
-          </Box>
-          <Typography
-            variant="h5"
-            style={{ fontWeight: 700, color: "#1C3557" }}
-          >
-            Iniciar Sesión
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+          </div>
+          <h5 style={{ fontWeight: 700, color: "#1C3557" }}>Iniciar Sesión</h5>
+          <p className="text-muted mb-0" style={{ fontSize: 14 }}>
             Gestión empresarial
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
-        <TextField
-          fullWidth
-          variant="outlined"
-          margin="normal"
-          label="Usuario *"
-          name="username"
-          value={form.username}
-          onChange={handle}
-          onKeyDown={(e) => e.key === "Enter" && doLogin()}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <span
-                  className="material-icons"
-                  style={{ color: "#1C3557", fontSize: 20 }}
-                >
-                  person
-                </span>
-              </InputAdornment>
-            ),
-          }}
-        />
-
-        <TextField
-          fullWidth
-          variant="outlined"
-          margin="normal"
-          label="Contraseña *"
-          name="password"
-          type={showPw ? "text" : "password"}
-          value={form.password}
-          onChange={handle}
-          onKeyDown={(e) => e.key === "Enter" && doLogin()}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <span
-                  className="material-icons"
-                  style={{ color: "#1C3557", fontSize: 20 }}
-                >
-                  lock
-                </span>
-              </InputAdornment>
-            ),
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton
-                  size="small"
-                  onClick={() => setShowPw(!showPw)}
-                  edge="end"
-                >
-                  <span className="material-icons" style={{ fontSize: 20 }}>
-                    {showPw ? "visibility_off" : "visibility"}
-                  </span>
-                </IconButton>
-              </InputAdornment>
-            ),
-          }}
-        />
-
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-              color="primary"
-              size="small"
+        {/* Usuario */}
+        <div className="mb-3">
+          <div className="input-group">
+            <span className="input-group-text bg-white">
+              <span
+                className="material-icons"
+                style={{ color: "#1C3557", fontSize: 20 }}
+              >
+                person
+              </span>
+            </span>
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Usuario *"
+              name="username"
+              value={form.username}
+              onChange={handle}
+              onKeyDown={(e) => e.key === "Enter" && doLogin()}
+              style={{ borderRadius: "0 8px 8px 0" }}
             />
-          }
-          label={
-            <Typography variant="body2" color="text.secondary">
-              Recuérdame
-            </Typography>
-          }
-          style={{ marginTop: 4 }}
-        />
+          </div>
+        </div>
 
-        <Box mt={2}>
-          <Button
-            variant="contained"
-            color="primary"
-            fullWidth
-            size="large"
-            onClick={doLogin}
-            disabled={loading}
-            style={{
-              height: 52,
-              borderRadius: 26,
-              fontWeight: 700,
-              fontSize: 16,
-            }}
+        {/* Contraseña */}
+        <div className="mb-3">
+          <div className="input-group">
+            <span className="input-group-text bg-white">
+              <span
+                className="material-icons"
+                style={{ color: "#1C3557", fontSize: 20 }}
+              >
+                lock
+              </span>
+            </span>
+            <input
+              type={showPw ? "text" : "password"}
+              className="form-control"
+              placeholder="Contraseña *"
+              name="password"
+              value={form.password}
+              onChange={handle}
+              onKeyDown={(e) => e.key === "Enter" && doLogin()}
+              style={{ borderRadius: 0 }}
+            />
+            <button
+              type="button"
+              className="input-group-text bg-white"
+              onClick={() => setShowPw(!showPw)}
+              style={{ cursor: "pointer", borderRadius: "0 8px 8px 0" }}
+            >
+              <span
+                className="material-icons"
+                style={{ fontSize: 20, color: "#666" }}
+              >
+                {showPw ? "visibility_off" : "visibility"}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Recuérdame */}
+        <div className="form-check mb-3">
+          <input
+            type="checkbox"
+            className="form-check-input"
+            id="remember"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          <label
+            className="form-check-label text-muted"
+            htmlFor="remember"
+            style={{ fontSize: 14 }}
           >
-            {loading ? (
-              <CircularProgress size={24} style={{ color: "#fff" }} />
-            ) : (
-              "INICIAR SESIÓN"
-            )}
-          </Button>
-        </Box>
+            Recuérdame
+          </label>
+        </div>
 
-        <Box mt={3} textAlign="center">
-          <Typography variant="body2" color="text.secondary">
+        {/* Botón */}
+        <button
+          className="btn btn-primary w-100 fw-bold"
+          style={{ height: 52, borderRadius: 26, fontSize: 16 }}
+          onClick={doLogin}
+          disabled={loading}
+        >
+          {loading ? (
+            <Spinner animation="border" size="sm" style={{ color: "#fff" }} />
+          ) : (
+            "INICIAR SESIÓN"
+          )}
+        </button>
+
+        {/* Link registro */}
+        <div className="text-center mt-3">
+          <span className="text-muted" style={{ fontSize: 14 }}>
             ¿No tiene una cuenta?{" "}
             <Link
               to="/register"
@@ -251,9 +232,9 @@ export function Login() {
             >
               Regístrese
             </Link>
-          </Typography>
-        </Box>
-      </Paper>
-    </Box>
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

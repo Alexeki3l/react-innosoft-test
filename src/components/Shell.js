@@ -1,28 +1,6 @@
 import React, { useState, useContext } from "react";
 import { useHistory, useLocation } from "react-router-dom";
-import {
-  Box,
-  Drawer,
-  AppBar,
-  Toolbar,
-  List,
-  Menu,
-  Typography,
-  Divider,
-  IconButton,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Avatar,
-  MenuItem,
-  Tooltip,
-} from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
-import HomeIcon from "@mui/icons-material/Home";
-import PeopleIcon from "@mui/icons-material/People";
-import LogoutIcon from "@mui/icons-material/Logout";
-import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import { Offcanvas, Dropdown } from "react-bootstrap";
 import { AppContext } from "../context/AppContext";
 
 const SIDEBAR_W = 240;
@@ -32,18 +10,15 @@ const NAV = [
 ];
 
 /**
- * Shell Component - Layout principal con AppBar y Drawer
- * Sigue principios de Material Design
+ * Shell Component - Layout principal con Navbar y Sidebar
  */
 export function Shell({ children }) {
   const { user, setUser, showSnack } = useContext(AppContext);
   const history = useHistory();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuAnchor, setMenuAnchor] = useState(null);
 
   const doLogout = () => {
-    setMenuAnchor(null);
     setUser(null);
     showSnack("Sesión cerrada correctamente.", "info");
     history.push("/login");
@@ -55,9 +30,11 @@ export function Shell({ children }) {
   const pageTitle =
     NAV.find((n) => isActive(n.path))?.label || "Panel Ejecutivo";
 
+  /* ── Sidebar content (reutilizado en desktop y offcanvas) ── */
   const SidebarContent = () => (
-    <Box
-      sx={{
+    <div
+      className="sb-scroll"
+      style={{
         width: SIDEBAR_W,
         height: "100%",
         background: "linear-gradient(180deg,#0e1f33 0%,#1C3557 100%)",
@@ -67,18 +44,18 @@ export function Shell({ children }) {
       }}
     >
       {/* Brand */}
-      <Box
-        sx={{
+      <div
+        style={{
           padding: "20px 16px",
           borderBottom: "1px solid rgba(255,255,255,0.08)",
         }}
       >
-        <Box display="flex" alignItems="center" sx={{ gap: 1 }}>
-          <Box
-            sx={{
+        <div className="d-flex align-items-center gap-2">
+          <div
+            style={{
               width: 38,
               height: 38,
-              borderRadius: 1,
+              borderRadius: 4,
               background: "#C9A84C",
               flexShrink: 0,
               display: "flex",
@@ -86,48 +63,31 @@ export function Shell({ children }) {
               justifyContent: "center",
             }}
           >
-            <span
-              className="material-icons"
-              style={{ color: "#fff", fontSize: 22 }}
-            >
+            <span className="material-icons" style={{ color: "#fff", fontSize: 22 }}>
               business_center
             </span>
-          </Box>
-          <Box>
-            <Typography
-              sx={{
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: 14,
-                lineHeight: 1.2,
-              }}
-            >
+          </div>
+          <div>
+            <div style={{ color: "#fff", fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
               InnovaSoft S.A.
-            </Typography>
-            <Typography
-              sx={{
-                color: "#C9A84C",
-                fontWeight: 600,
-                fontSize: 11,
-                letterSpacing: 0.5,
-              }}
-            >
+            </div>
+            <div style={{ color: "#C9A84C", fontWeight: 600, fontSize: 11, letterSpacing: 0.5 }}>
               Management Suite
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* User card */}
-      <Box
-        sx={{
+      <div
+        style={{
           padding: "24px 16px",
           textAlign: "center",
           borderBottom: "1px solid rgba(255,255,255,0.08)",
         }}
       >
-        <Box
-          sx={{
+        <div
+          style={{
             width: 80,
             height: 80,
             borderRadius: "50%",
@@ -144,27 +104,21 @@ export function Shell({ children }) {
           }}
         >
           {user?.username?.charAt(0)?.toUpperCase() || "U"}
-        </Box>
-        <Typography sx={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>
+        </div>
+        <div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>
           {user?.username}
-        </Typography>
-        <Typography
-          sx={{
-            color: "rgba(255,255,255,0.45)",
-            fontSize: 11,
-            marginTop: 0.5,
-          }}
-        >
+        </div>
+        <div style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, marginTop: 4 }}>
           {user?.email}
-        </Typography>
-        <Box
-          sx={{
+        </div>
+        <div
+          style={{
             display: "inline-block",
-            marginTop: 1,
+            marginTop: 8,
             padding: "3px 12px",
             background: "rgba(201,168,76,0.15)",
             border: "1px solid rgba(201,168,76,0.35)",
-            borderRadius: 2.5,
+            borderRadius: 20,
             fontSize: 11,
             color: "#C9A84C",
             fontWeight: 700,
@@ -172,84 +126,71 @@ export function Shell({ children }) {
           }}
         >
           ADMINISTRADOR
-        </Box>
-      </Box>
+        </div>
+      </div>
 
-      <Divider sx={{ background: "rgba(255,255,255,0.08)" }} />
+      <hr style={{ borderColor: "rgba(255,255,255,0.08)", margin: 0 }} />
 
       {/* Nav items */}
-      <List sx={{ padding: "12px 8px", flex: 1 }}>
+      <ul className="list-unstyled p-2 mb-0" style={{ flex: 1 }}>
         {NAV.map((item) => {
           const active = isActive(item.path);
           return (
-            <ListItem
-              disablePadding
-              key={item.path}
-              onClick={() => {
-                history.push(item.path);
-                setMobileOpen(false);
-              }}
-            >
-              <ListItemButton
-                sx={{
-                  borderRadius: 1,
-                  marginBottom: 0.5,
+            <li key={item.path} className="mb-1">
+              <button
+                onClick={() => {
+                  history.push(item.path);
+                  setMobileOpen(false);
+                }}
+                className="btn w-100 text-start d-flex align-items-center gap-2"
+                style={{
+                  borderRadius: 6,
                   background: active ? "rgba(201,168,76,0.15)" : "transparent",
-                  borderLeft: active
-                    ? "3px solid #C9A84C"
-                    : "3px solid transparent",
+                  borderLeft: active ? "3px solid #C9A84C" : "3px solid transparent",
                   color: active ? "#C9A84C" : "rgba(255,255,255,0.6)",
-                  "&:hover": {
-                    background: "rgba(201,168,76,0.1)",
-                  },
+                  fontWeight: active ? 700 : 500,
+                  fontSize: "0.95rem",
+                  padding: "8px 12px",
                 }}
               >
-                <ListItemIcon
-                  sx={{
-                    minWidth: 36,
-                    color: "inherit",
-                  }}
-                >
-                  <span className="material-icons">{item.icon}</span>
-                </ListItemIcon>
-                <ListItemText
-                  primary={item.label}
-                  primaryTypographyProps={{
-                    sx: { fontWeight: active ? 700 : 500, fontSize: "0.95rem" },
-                  }}
-                />
-              </ListItemButton>
-            </ListItem>
+                <span className="material-icons" style={{ fontSize: 20 }}>
+                  {item.icon}
+                </span>
+                {item.label}
+              </button>
+            </li>
           );
         })}
-      </List>
-    </Box>
+      </ul>
+    </div>
   );
 
   return (
-    <Box sx={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-      {/* Desktop sidebar */}
-      <Box sx={{ display: { xs: "none", md: "block" } }}>
-        <Box sx={{ width: SIDEBAR_W, flexShrink: 0, height: "100vh" }}>
-          <SidebarContent />
-        </Box>
-      </Box>
+    <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
 
-      {/* Mobile drawer */}
-      <Box sx={{ display: { xs: "block", md: "none" } }}>
-        <Drawer
-          variant="temporary"
-          open={mobileOpen}
-          onClose={() => setMobileOpen(false)}
-          PaperProps={{ sx: { width: SIDEBAR_W, border: "none" } }}
-        >
-          <SidebarContent />
-        </Drawer>
-      </Box>
+      {/* ── Desktop sidebar (oculto en móvil) ── */}
+      <div
+        className="d-none d-md-block"
+        style={{ width: SIDEBAR_W, flexShrink: 0, height: "100vh" }}
+      >
+        <SidebarContent />
+      </div>
 
-      {/* Main column */}
-      <Box
-        sx={{
+      {/* ── Mobile Offcanvas ── */}
+      <Offcanvas
+        show={mobileOpen}
+        onHide={() => setMobileOpen(false)}
+        style={{ width: SIDEBAR_W }}
+        className="p-0"
+      >
+        <Offcanvas.Body className="p-0" style={{ height: "100%" }}>
+          <SidebarContent />
+        </Offcanvas.Body>
+      </Offcanvas>
+
+      {/* ── Columna principal ── */}
+      <div
+        style={{
           flex: 1,
           display: "flex",
           flexDirection: "column",
@@ -257,131 +198,126 @@ export function Shell({ children }) {
           overflow: "hidden",
         }}
       >
-        {/* AppBar */}
-        <AppBar
-          position="static"
-          elevation={1}
-          sx={{
+        {/* Navbar */}
+        <nav
+          style={{
             background: "#fff",
-            color: "#1C3557",
+            borderBottom: "1px solid #e8e8e8",
+            minHeight: 64,
+            padding: "0 16px",
             zIndex: 1100,
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+            boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
           }}
         >
-          <Toolbar sx={{ minHeight: 64 }}>
-            <Box sx={{ display: { xs: "block", md: "none" } }}>
-              <IconButton
-                edge="start"
-                onClick={() => setMobileOpen(true)}
-                sx={{ color: "#1C3557", marginRight: 1 }}
-              >
-                <MenuIcon />
-              </IconButton>
-            </Box>
+          {/* Hamburger (solo móvil) */}
+          <button
+            className="btn d-md-none"
+            style={{ color: "#1C3557", padding: "4px 8px" }}
+            onClick={() => setMobileOpen(true)}
+          >
+            <span className="material-icons">menu</span>
+          </button>
 
-            <Box
-              sx={{
-                width: 4,
-                height: 24,
-                background: "#C9A84C",
-                borderRadius: 0.25,
-                marginRight: 1.5,
-              }}
-            />
-            <Typography
-              variant="h6"
-              sx={{
-                fontWeight: 700,
-                color: "#1C3557",
-                flex: 1,
-              }}
-            >
-              {pageTitle}
-            </Typography>
+          {/* Barra dorada + título */}
+          <div
+            style={{
+              width: 4,
+              height: 24,
+              background: "#C9A84C",
+              borderRadius: 2,
+              marginRight: 6,
+              flexShrink: 0,
+            }}
+          />
+          <span
+            style={{
+              fontWeight: 700,
+              fontSize: 18,
+              color: "#1C3557",
+              flex: 1,
+            }}
+          >
+            {pageTitle}
+          </span>
 
-            {/* Nombre del usuario */}
-            <Box
-              display="flex"
-              alignItems="center"
-              sx={{ gap: 0.75, marginRight: 1 }}
-            >
-              <span
-                className="material-icons"
-                style={{ fontSize: 18, color: "#1C3557" }}
-              >
-                person
-              </span>
-              <Typography
-                variant="body2"
-                sx={{ fontWeight: 600, color: "#1C3557" }}
-              >
-                {user?.username}
-              </Typography>
-            </Box>
+          {/* Nombre del usuario (oculto en xs) */}
+          <div className="d-none d-sm-flex align-items-center gap-1 me-2">
+            <span className="material-icons" style={{ fontSize: 18, color: "#1C3557" }}>
+              person
+            </span>
+            <span style={{ fontWeight: 600, color: "#1C3557", fontSize: 14 }}>
+              {user?.username}
+            </span>
+          </div>
 
-            {/* Avatar → menú de cuenta */}
-            <Tooltip title="Opciones de cuenta">
-              <IconButton
-                size="small"
-                onClick={(e) => setMenuAnchor(e.currentTarget)}
-                sx={{ ml: 1 }}
-              >
-                <Avatar
-                  sx={{
-                    width: 36,
-                    height: 36,
-                    background: "linear-gradient(135deg,#C9A84C,#9c7e30)",
-                    fontWeight: 700,
-                  }}
-                >
-                  {user?.username?.charAt(0)?.toUpperCase() || "U"}
-                </Avatar>
-              </IconButton>
-            </Tooltip>
-
-            <Menu
-              anchorEl={menuAnchor}
-              open={Boolean(menuAnchor)}
-              onClose={() => setMenuAnchor(null)}
-              transformOrigin={{ horizontal: "right", vertical: "top" }}
-              anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
-              PaperProps={{
-                sx: {
-                  borderRadius: 2,
-                  marginTop: 0.75,
-                },
+          {/* Avatar con dropdown */}
+          <Dropdown align="end">
+            <Dropdown.Toggle
+              as="button"
+              style={{
+                background: "none",
+                border: "none",
+                padding: 0,
+                cursor: "pointer",
               }}
             >
-              <Box sx={{ px: 2, py: 1.5, borderBottom: "1px solid #f0f0f0" }}>
-                <Typography
-                  variant="body2"
-                  sx={{ fontWeight: 700, color: "#1C3557" }}
-                >
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "linear-gradient(135deg,#C9A84C,#9c7e30)",
+                  color: "#fff",
+                  fontWeight: 700,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 15,
+                }}
+              >
+                {user?.username?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+            </Dropdown.Toggle>
+
+            <Dropdown.Menu style={{ borderRadius: 10, marginTop: 6, minWidth: 200 }}>
+              <div
+                className="px-3 py-2"
+                style={{ borderBottom: "1px solid #f0f0f0" }}
+              >
+                <div style={{ fontWeight: 700, color: "#1C3557", fontSize: 14 }}>
                   {user?.username}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {user?.email}
-                </Typography>
-              </Box>
-              <MenuItem onClick={doLogout} sx={{ mt: 0.5 }}>
-                <LogoutIcon sx={{ mr: 1, fontSize: 18 }} />
+                </div>
+                <div style={{ color: "#888", fontSize: 12 }}>{user?.email}</div>
+              </div>
+              <Dropdown.Item
+                onClick={doLogout}
+                className="d-flex align-items-center gap-2 mt-1"
+              >
+                <span className="material-icons" style={{ fontSize: 18 }}>
+                  logout
+                </span>
                 Cerrar Sesión
-              </MenuItem>
-            </Menu>
-          </Toolbar>
-        </AppBar>
+              </Dropdown.Item>
+            </Dropdown.Menu>
+          </Dropdown>
+        </nav>
 
         {/* Contenido de página */}
-        <Box
-          sx={{
+        <div
+          className="ct-scroll"
+          style={{
             flex: 1,
             overflow: "auto",
-            padding: 3,
+            padding: 24,
             background: "#f0f2f5",
           }}
         >
           {children}
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </div>
+    </div>
   );
 }

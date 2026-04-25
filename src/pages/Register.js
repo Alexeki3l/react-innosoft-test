@@ -1,18 +1,9 @@
 import React, { useState, useContext } from "react";
 import { useHistory, Link } from "react-router-dom";
-import {
-  Box,
-  Paper,
-  TextField,
-  Button,
-  Typography,
-  InputAdornment,
-  CircularProgress,
-} from "@mui/material";
+import { Spinner } from "react-bootstrap";
 import { AppContext } from "../context/AppContext";
 import api from "../services/api";
 
-// Contraseña: 8-20 chars, al menos 1 número, 1 mayúscula, 1 minúscula
 const pwRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,20}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -43,12 +34,11 @@ export function Register() {
 
     setLoading(true);
     try {
-      await api.post("api/Authenticate/register", {
+      await api.post("api/auth/register", {
         username: form.username,
         email: form.email,
         password: form.password,
       });
-
       showSnack("¡Registro exitoso! Ahora puedes iniciar sesión.");
       setTimeout(() => history.push("/login"), 1500);
     } catch (err) {
@@ -78,7 +68,7 @@ export function Register() {
   ];
 
   return (
-    <Box
+    <div
       style={{
         minHeight: "100vh",
         background:
@@ -89,12 +79,19 @@ export function Register() {
         padding: 16,
       }}
     >
-      <Paper
-        elevation={12}
-        style={{ width: 460, padding: 40, borderRadius: 20 }}
+      <div
+        className="bg-white"
+        style={{
+          width: "100%",
+          maxWidth: 460,
+          padding: 40,
+          borderRadius: 20,
+          boxShadow: "0 8px 40px rgba(0,0,0,0.3)",
+        }}
       >
-        <Box textAlign="center" mb={3}>
-          <Box
+        {/* Logo */}
+        <div className="text-center mb-4">
+          <div
             style={{
               width: 72,
               height: 72,
@@ -112,83 +109,60 @@ export function Register() {
             >
               person_add
             </span>
-          </Box>
-          <Typography
-            variant="h5"
-            style={{ fontWeight: 700, color: "#1C3557" }}
-          >
-            Registro
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+          </div>
+          <h5 style={{ fontWeight: 700, color: "#1C3557" }}>Registro</h5>
+          <p className="text-muted mb-0" style={{ fontSize: 14 }}>
             Crea tu cuenta en Innovasoft S.A.
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
+        {/* Campos */}
         {FIELDS.map((f) => (
-          <TextField
-            key={f.name}
-            fullWidth
-            variant="outlined"
-            margin="dense"
-            label={f.label}
-            name={f.name}
-            type={f.type}
-            value={form[f.name]}
-            onChange={handle}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <span
-                    className="material-icons"
-                    style={{ color: "#1C3557", fontSize: 20 }}
-                  >
-                    {f.icon}
-                  </span>
-                </InputAdornment>
-              ),
-            }}
-          />
+          <div className="mb-3" key={f.name}>
+            <div className="input-group">
+              <span className="input-group-text bg-white">
+                <span
+                  className="material-icons"
+                  style={{ color: "#1C3557", fontSize: 20 }}
+                >
+                  {f.icon}
+                </span>
+              </span>
+              <input
+                type={f.type}
+                className="form-control"
+                placeholder={f.label}
+                name={f.name}
+                value={form[f.name]}
+                onChange={handle}
+                style={{ borderRadius: "0 8px 8px 0" }}
+              />
+            </div>
+          </div>
         ))}
 
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          style={{
-            display: "block",
-            marginTop: 6,
-            marginBottom: 4,
-            paddingLeft: 2,
-          }}
-        >
+        <p className="text-muted mb-3" style={{ fontSize: 12 }}>
           Contraseña: 8–20 caracteres, al menos una mayúscula, minúscula y
           número.
-        </Typography>
+        </p>
 
-        <Box mt={2}>
-          <Button
-            variant="contained"
-            color="primary"
-            fullWidth
-            size="large"
-            onClick={doRegister}
-            disabled={loading}
-            style={{
-              height: 52,
-              borderRadius: 26,
-              fontWeight: 700,
-              fontSize: 16,
-            }}
-          >
-            {loading ? (
-              <CircularProgress size={24} style={{ color: "#fff" }} />
-            ) : (
-              "REGISTRARME"
-            )}
-          </Button>
-        </Box>
+        {/* Botón */}
+        <button
+          className="btn btn-primary w-100 fw-bold"
+          style={{ height: 52, borderRadius: 26, fontSize: 16 }}
+          onClick={doRegister}
+          disabled={loading}
+        >
+          {loading ? (
+            <Spinner animation="border" size="sm" style={{ color: "#fff" }} />
+          ) : (
+            "REGISTRARME"
+          )}
+        </button>
 
-        <Box mt={2} textAlign="center">
-          <Typography variant="body2" color="text.secondary">
+        {/* Link login */}
+        <div className="text-center mt-3">
+          <span className="text-muted" style={{ fontSize: 14 }}>
             ¿Ya tienes cuenta?{" "}
             <Link
               to="/login"
@@ -200,9 +174,9 @@ export function Register() {
             >
               Inicia sesión
             </Link>
-          </Typography>
-        </Box>
-      </Paper>
-    </Box>
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
