@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const BASE_URL = "https://pruebareactjs.test-class.com/Api/";
+export const BASE_URL = "https://innovasoft-backend-1.onrender.com/";
 
 const api = axios.create({
   baseURL: BASE_URL,

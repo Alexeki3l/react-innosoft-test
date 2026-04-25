@@ -3,6 +3,7 @@ import { useHistory, Link } from "react-router-dom";
 import { Spinner } from "react-bootstrap";
 import { AppContext } from "../context/AppContext";
 import api from "../services/api";
+import { BASE_URL } from "../services/api";
 
 const REMEMBER_KEY = "executive_remember_user";
 const AUTH_KEY = "executive_auth";
@@ -31,10 +32,11 @@ export function Login() {
     setLoading(true);
     try {
       const { data } = await api.post(
-        `https://innovasoft-backend-1.onrender.com/api/auth/login`,
+        `${BASE_URL}/api/auth/login`,
+        // `http://localhost:8000/api/auth/login`,
+
         { username: form.username, password: form.password },
       );
-
       if (remember) {
         localStorage.setItem(REMEMBER_KEY, form.username);
       } else {
@@ -43,20 +45,20 @@ export function Login() {
 
       setCredentials({ username: form.username, password: form.password });
       setUser({
-        username: data.username,
-        userid: data.userid,
-        token: data.token,
-        expiration: data.expiration,
+        username: data.data.username,
+        userid: data.data.userid,
+        token: data.data.token,
+        expiration: data.data.expiration,
       });
 
       try {
         localStorage.setItem(
           AUTH_KEY,
           JSON.stringify({
-            username: data.username,
-            userid: data.userid,
-            token: data.token,
-            expiration: data.expiration,
+            username: data.data.username,
+            userid: data.data.userid,
+            token: data.data.token,
+            expiration: data.data.expiration,
           }),
         );
       } catch (error) {
@@ -66,7 +68,6 @@ export function Login() {
       showSnack("¡Bienvenido! Sesión iniciada correctamente.");
       history.push("/app/inicio");
     } catch (err) {
-      console.log(err);
       const msg =
         err.response?.data?.message ||
         "Credenciales incorrectas. Verifica tus datos.";

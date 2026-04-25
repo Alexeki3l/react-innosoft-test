@@ -26,7 +26,7 @@ export function ConsultaClientes() {
         nombre: filters.nombre || undefined,
         usuarioId: user.userid,
       });
-      setClientes(data || []);
+      setClientes(data.data || []);
       setSearched(true);
     } catch (err) {
       showSnack(

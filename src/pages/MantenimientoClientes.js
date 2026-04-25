@@ -39,8 +39,8 @@ export function MantenimientoClientes() {
   useEffect(() => {
     const fetchIntereses = async () => {
       try {
-        const { data } = await api.get("api/Intereses/Listado");
-        setIntereses(data || []);
+        const { data } = await api.get("api/interest/listado");
+        setIntereses(data.data || []);
       } catch {
         showSnack("No se pudo cargar el listado de intereses.", "error");
       } finally {
@@ -159,7 +159,7 @@ export function MantenimientoClientes() {
     setSaving(true);
     try {
       if (isNew) {
-        await api.post("api/client/crear", {
+        await api.post("/api/client/crear", {
           nombre: form.nombre,
           apellidos: form.apellidos,
           identificacion: form.identificacion,
@@ -174,9 +174,10 @@ export function MantenimientoClientes() {
           interesFK: form.interesFK,
           usuarioId: user.userid,
         });
+
         showSnack("¡Cliente creado exitosamente!", "success");
       } else {
-        await api.post("api/client/update", {
+        await api.post("/api/client/update", {
           id: id,
           nombre: form.nombre,
           apellidos: form.apellidos,
@@ -199,8 +200,9 @@ export function MantenimientoClientes() {
       let msg = "";
       if (axios.isAxiosError(err)) {
         const errors = Object.values(err.response?.data?.errors || {});
-        msg = errors.flat().join(", ");
+        msg = "Ocurrio un error al guardar el cliente";
       }
+
       msg =
         err.response?.data?.message || msg
           ? `Error: ${msg}.`

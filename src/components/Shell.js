@@ -63,15 +63,32 @@ export function Shell({ children }) {
               justifyContent: "center",
             }}
           >
-            <span className="material-icons" style={{ color: "#fff", fontSize: 22 }}>
+            <span
+              className="material-icons"
+              style={{ color: "#fff", fontSize: 22 }}
+            >
               business_center
             </span>
           </div>
           <div>
-            <div style={{ color: "#fff", fontWeight: 700, fontSize: 14, lineHeight: 1.2 }}>
+            <div
+              style={{
+                color: "#fff",
+                fontWeight: 700,
+                fontSize: 14,
+                lineHeight: 1.2,
+              }}
+            >
               InnovaSoft S.A.
             </div>
-            <div style={{ color: "#C9A84C", fontWeight: 600, fontSize: 11, letterSpacing: 0.5 }}>
+            <div
+              style={{
+                color: "#C9A84C",
+                fontWeight: 600,
+                fontSize: 11,
+                letterSpacing: 0.5,
+              }}
+            >
               Management Suite
             </div>
           </div>
@@ -108,7 +125,13 @@ export function Shell({ children }) {
         <div style={{ color: "#fff", fontWeight: 700, fontSize: 15 }}>
           {user?.username}
         </div>
-        <div style={{ color: "rgba(255,255,255,0.45)", fontSize: 11, marginTop: 4 }}>
+        <div
+          style={{
+            color: "rgba(255,255,255,0.45)",
+            fontSize: 11,
+            marginTop: 4,
+          }}
+        >
           {user?.email}
         </div>
         <div
@@ -146,7 +169,9 @@ export function Shell({ children }) {
                 style={{
                   borderRadius: 6,
                   background: active ? "rgba(201,168,76,0.15)" : "transparent",
-                  borderLeft: active ? "3px solid #C9A84C" : "3px solid transparent",
+                  borderLeft: active
+                    ? "3px solid #C9A84C"
+                    : "3px solid transparent",
                   color: active ? "#C9A84C" : "rgba(255,255,255,0.6)",
                   fontWeight: active ? 700 : 500,
                   fontSize: "0.95rem",
@@ -167,7 +192,6 @@ export function Shell({ children }) {
 
   return (
     <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-
       {/* ── Desktop sidebar (oculto en móvil) ── */}
       <div
         className="d-none d-md-block"
@@ -245,7 +269,10 @@ export function Shell({ children }) {
 
           {/* Nombre del usuario (oculto en xs) */}
           <div className="d-none d-sm-flex align-items-center gap-1 me-2">
-            <span className="material-icons" style={{ fontSize: 18, color: "#1C3557" }}>
+            <span
+              className="material-icons"
+              style={{ fontSize: 18, color: "#1C3557" }}
+            >
               person
             </span>
             <span style={{ fontWeight: 600, color: "#1C3557", fontSize: 14 }}>
@@ -282,8 +309,10 @@ export function Shell({ children }) {
               </div>
             </Dropdown.Toggle>
 
-            <Dropdown.Menu style={{ borderRadius: 10, marginTop: 6, minWidth: 200 }}>
-              <div
+            <Dropdown.Menu
+              style={{ borderRadius: 10, marginTop: 6, minWidth: 200 }}
+            >
+              {/* <div
                 className="px-3 py-2"
                 style={{ borderBottom: "1px solid #f0f0f0" }}
               >
@@ -291,7 +320,7 @@ export function Shell({ children }) {
                   {user?.username}
                 </div>
                 <div style={{ color: "#888", fontSize: 12 }}>{user?.email}</div>
-              </div>
+              </div> */}
               <Dropdown.Item
                 onClick={doLogout}
                 className="d-flex align-items-center gap-2 mt-1"
