@@ -1,4 +1,4 @@
-# Executive Suite - Sistema de Gestión Empresarial
+# Executive Suite - Sistema de Gestión Empresarial.
 
 Aplicación web moderna de gestión empresarial construida con **React 17**, **Material UI v5** y **React Router v5**.
 
